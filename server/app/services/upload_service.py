@@ -13,7 +13,7 @@ from typing import Any
 from fastapi import UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
+from app.core import config
 from app.core.exceptions import AppError
 from app.repositories.study_repository import StudyRepository
 from app.storage import get_storage, storage_category_for
@@ -99,14 +99,14 @@ class UploadService:
             return updated_study, file_record
 
         # Starlette has already spooled the multipart body to a temp file and knows its size,
-        # so an oversized upload (MAX_UPLOAD_MB, default 1GB for MRI/ultrasound video) is
+        # so an oversized upload (MAX_UPLOAD_MB, 2GB, for MRI/ultrasound video) is
         # rejected before it's pulled into memory; the post-read check covers a missing size.
-        max_bytes = settings.max_upload_mb * 1024 * 1024
+        max_bytes = config.MAX_UPLOAD_MB * 1024 * 1024
         if file.size is not None and file.size > max_bytes:
-            raise AppError.bad_request(f"File exceeds the {settings.max_upload_mb}MB upload limit.", "FILE_TOO_LARGE")
+            raise AppError.bad_request(f"File exceeds the {config.MAX_UPLOAD_MB}MB upload limit.", "FILE_TOO_LARGE")
         data = await file.read()
         if len(data) > max_bytes:
-            raise AppError.bad_request(f"File exceeds the {settings.max_upload_mb}MB upload limit.", "FILE_TOO_LARGE")
+            raise AppError.bad_request(f"File exceeds the {config.MAX_UPLOAD_MB}MB upload limit.", "FILE_TOO_LARGE")
 
         extension = os.path.splitext(file.filename or "")[1]
         category = storage_category_for(content_type, modality)

@@ -25,8 +25,8 @@ describe('study file uploads', () => {
     post.mockResolvedValue({ data: { data: {} } });
   });
 
-  it('caps study files at 1GB, matching the server default', () => {
-    expect(MAX_STUDY_FILE_BYTES).toBe(1024 * 1024 * 1024);
+  it('caps study files at 2GB, matching the server default', () => {
+    expect(MAX_STUDY_FILE_BYTES).toBe(2 * 1024 * 1024 * 1024);
   });
 
   it('intake disables the 120s client timeout so large videos + analysis can finish', async () => {

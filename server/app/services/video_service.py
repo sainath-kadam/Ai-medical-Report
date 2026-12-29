@@ -3,7 +3,7 @@
 Order matters, and is the whole point of this module:
 
 1. The upload is copied to a local temp file in chunks (never held in memory whole — a
-   1GB video on a 512MB server would otherwise crash it), enforcing MAX_UPLOAD_MB as it goes.
+   2GB video on a 512MB server would otherwise crash it), enforcing MAX_UPLOAD_MB as it goes.
 2. Frames for the AI are cut by code (OpenCV) from that ORIGINAL file, at full resolution:
    8 for clips up to 30s, then one per 4s, at most 16 (`media_conversion.video_frame_count`).
    They're stored as JPEGs (`video_frames/<fileId>_NN.jpg`) and recorded on the file row
@@ -33,6 +33,7 @@ import anyio
 from fastapi import UploadFile
 
 from app.core.background import schedule, wait_for_background_jobs  # noqa: F401  (re-exported for tests)
+from app.core import config
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.logging import get_logger
@@ -65,7 +66,7 @@ async def save_upload_to_temp(file: UploadFile, max_bytes: int) -> tuple[str, in
                 size += len(chunk)
                 if size > max_bytes:
                     raise AppError.bad_request(
-                        f"File exceeds the {settings.max_upload_mb}MB upload limit.", "FILE_TOO_LARGE"
+                        f"File exceeds the {config.MAX_UPLOAD_MB}MB upload limit.", "FILE_TOO_LARGE"
                     )
                 await anyio.to_thread.run_sync(out.write, chunk)
     except BaseException:
@@ -85,7 +86,7 @@ async def store_video(
     """Steps 1-3 of the module docstring, then schedules step 4. Returns
     `(updated_study, file_record, frames_by_key)` — the frame bytes so the caller can hand
     them straight to analysis without downloading them back from storage."""
-    path, size = await save_upload_to_temp(file, settings.max_upload_mb * 1024 * 1024)
+    path, size = await save_upload_to_temp(file, config.MAX_UPLOAD_MB * 1024 * 1024)
     try:
         _, duration = await anyio.to_thread.run_sync(probe_video, path)
         _check_duration(duration)

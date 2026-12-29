@@ -112,7 +112,7 @@ export default function NewStudyForm({ initialPatientId, onComplete }: NewStudyF
       return;
     }
     if (file.size > MAX_STUDY_FILE_BYTES) {
-      setError('This file is larger than the 1GB upload limit.');
+      setError('This file is larger than the 2GB upload limit.');
       return;
     }
     const tooLong = await videoTooLongMessage(file);

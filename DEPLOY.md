@@ -109,7 +109,6 @@ Variable names are exact (they are the `alias=` values in `server/app/core/confi
 | `FIREBASE_CREDENTIALS_PATH` | Only with the Firebase fallback: Render → service → **Secret Files** → upload the service-account JSON as `firebase.json`, then set this to `/etc/secrets/firebase.json` |
 | `FIREBASE_STORAGE_BUCKET` | Only with the Firebase fallback |
 | `STORAGE_BUCKET`, `STORAGE_REGION`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_ENDPOINT_URL` | Only for `s3` / `s3_compatible` |
-| `MAX_UPLOAD_MB` | Optional, default 1024 (1GB — sized for MRI/ultrasound video) |
 | `VIDEO_MAX_SECONDS` | Optional, default 120 — longest accepted video (`0` = no limit); also enforced in the browser before upload |
 | `VIDEO_COMPRESSED_MAX_MB` | Optional, default 95 — size ceiling for the stored, compressed copy of an uploaded video (fits Cloudinary's free 100MB per-video limit) |
 | `STORAGE_CAPACITY_MB` | Optional, default 25600 — your storage plan's size; the cleanup budget is a percentage of it |

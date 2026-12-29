@@ -219,7 +219,7 @@ Stripe keys configured, since it's pure date/count logic.
 | Folder | What's in it |
 |---|---|
 | `core/` | Settings, JWT/password/RBAC primitives, centralized exception handling, logging config, the trial/subscription gate (`subscription.py`). |
-| `database/` | The single async SQLAlchemy engine/session factory, one declarative model class per table. Tables are created automatically at startup, and `schema_sync.py` adds any column a model gained since (nullable/defaulted only) — no migration tool yet. |
+| `database/` | The single async SQLAlchemy engine/session factory, one declarative model class per table. Tables are created automatically at startup, and `schema_sync.py` adds any column a model gained since (nullable/defaulted only) and widens INTEGER to BIGINT — no migration tool yet. |
 | `schemas/` | Pydantic models for **request body validation only**; responses are plain dicts. |
 | `repositories/` | One per table, all built on `BaseRepository` (insert/find/list/update/delete, organization-scoped except `users`/`organizations`/`sessions`). |
 | `services/` | Business logic; routers stay thin (parse → call service → `ok(data)`). |
@@ -274,7 +274,7 @@ React + TypeScript + Vite + React Router, plain CSS per component.
 | # | Add | Why |
 |---|---|---|
 | 1 | A real background job queue | Highest priority — see above. |
-| 2 | Database migrations (Alembic) | Tables come from `Base.metadata.create_all` at startup plus `schema_sync.py`, which can only *add* nullable/defaulted columns — renames, type changes, and NOT NULL backfills still have no data-preserving path. |
+| 2 | Database migrations (Alembic) | Tables come from `Base.metadata.create_all` at startup plus `schema_sync.py`, which can only *add* nullable/defaulted columns and widen INTEGER to BIGINT — renames, other type changes, and NOT NULL backfills still have no data-preserving path. |
 | 3 | Real email/SMS delivery | Password-reset links and invite passwords are only logged today — blocks any real multi-user rollout. |
 | 4 | A Redis-backed rate limiter | The current one is in-process; each additional API replica gets its own counter, silently weakening the intended global limit. |
 | 5 | DICOM/PACS/DICOMweb/HL7/FHIR integration | `Study` only has placeholder UID fields today. |

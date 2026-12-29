@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const intake = vi.fn();
 vi.mock('../../../api/study.api', () => ({
-  MAX_STUDY_FILE_BYTES: 1024 * 1024 * 1024,
+  MAX_STUDY_FILE_BYTES: 2 * 1024 * 1024 * 1024,
   studyApi: { intake: (...args: unknown[]) => intake(...args) },
 }));
 const NO_TEMPLATES = { data: [] };
@@ -36,14 +36,14 @@ function fillAndSubmit(file: File) {
 }
 
 describe('NewStudyForm large uploads', () => {
-  // Reset AFTER each test, not before: a mock still holding the fake 1GB File in its call
-  // history makes Vitest's teardown hang (it tries to read the "1GB" of bytes).
+  // Reset AFTER each test, not before: a mock still holding the fake 2GB File in its call
+  // history makes Vitest's teardown hang (it tries to read the "2GB" of bytes).
   afterEach(() => intake.mockReset());
 
-  it('rejects a file over 1GB without sending anything', async () => {
-    fillAndSubmit(fileOfSize(1024 * 1024 * 1024 + 1));
+  it('rejects a file over 2GB without sending anything', async () => {
+    fillAndSubmit(fileOfSize(2 * 1024 * 1024 * 1024 + 1));
 
-    expect(await screen.findByText('This file is larger than the 1GB upload limit.')).toBeInTheDocument();
+    expect(await screen.findByText('This file is larger than the 2GB upload limit.')).toBeInTheDocument();
     expect(intake).not.toHaveBeenCalled();
   });
 
@@ -56,7 +56,7 @@ describe('NewStudyForm large uploads', () => {
     expect(intake).not.toHaveBeenCalled();
   });
 
-  it('accepts a file of exactly 1GB and shows upload progress, then the analyzing state', async () => {
+  it('accepts a file of exactly 2GB and shows upload progress, then the analyzing state', async () => {
     let reportProgress: (percent: number) => void = () => {};
     let finish: (value: unknown) => void = () => {};
     intake.mockImplementation((_payload, _file, onProgress) => {
@@ -64,7 +64,7 @@ describe('NewStudyForm large uploads', () => {
       return new Promise((resolve) => (finish = resolve));
     });
 
-    fillAndSubmit(fileOfSize(1024 * 1024 * 1024));
+    fillAndSubmit(fileOfSize(2 * 1024 * 1024 * 1024));
 
     expect(await screen.findByText('Uploading file… 0%')).toBeInTheDocument();
     expect(intake).toHaveBeenCalledTimes(1);

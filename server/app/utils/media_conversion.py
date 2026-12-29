@@ -104,7 +104,7 @@ def probe_video(path: str) -> tuple[int, float | None]:
 def extract_video_frames_from_path(path: str, max_frames: int) -> list[bytes]:
     """Samples up to `max_frames` evenly-spaced frames from the video at `path` as JPEG
     bytes, in playback order, at the video's full resolution. Reads from disk frame by
-    frame, so a 1GB upload never has to be held in memory. Returns [] (never raises) if
+    frame, so a 2GB upload never has to be held in memory. Returns [] (never raises) if
     the codec can't be decoded or the file has no frames."""
     if max_frames <= 0:
         return []

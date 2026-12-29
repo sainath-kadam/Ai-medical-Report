@@ -26,7 +26,7 @@ from typing import Any
 import anyio
 from fastapi import UploadFile
 
-from app.core.config import settings
+from app.core import config
 from app.core.exceptions import AppError
 from app.repositories.study_repository import StudyRepository
 from app.services.analysis_service import MAX_ANALYSIS_IMAGES
@@ -51,7 +51,7 @@ async def store_archive(
     """Returns `(updated_study, file_record, slices_by_key)` — the slice bytes so the
     caller can hand them straight to analysis without downloading them back."""
     reader, mime_type = _READERS[kind]
-    path, size = await save_upload_to_temp(file, settings.max_upload_mb * 1024 * 1024)
+    path, size = await save_upload_to_temp(file, config.MAX_UPLOAD_MB * 1024 * 1024)
     try:
         try:
             result = await anyio.to_thread.run_sync(reader, path, MAX_ANALYSIS_IMAGES)

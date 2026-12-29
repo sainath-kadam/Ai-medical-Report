@@ -13,6 +13,12 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# Largest accepted study file, in MB (2GB). Fixed in code on purpose, not an environment
+# variable: a MAX_UPLOAD_MB set on the host is ignored. Keep in step with
+# MAX_STUDY_FILE_BYTES (client/src/api/study.api.ts) and client/nginx.conf.
+MAX_UPLOAD_MB = 2048
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -105,7 +111,6 @@ class Settings(BaseSettings):
     # key is from Firebase Console > Project Settings > Service Accounts.
     firebase_credentials_path: str | None = Field(None, alias="FIREBASE_CREDENTIALS_PATH")
     firebase_storage_bucket: str | None = Field(None, alias="FIREBASE_STORAGE_BUCKET")
-    max_upload_mb: int = Field(1024, alias="MAX_UPLOAD_MB")
     # Optional age-based cleanup: delete stored videos this many days after upload. Off (0)
     # by default — the storage-budget rule below is what keeps storage in check now.
     video_retention_days: int = Field(0, alias="VIDEO_RETENTION_DAYS")
