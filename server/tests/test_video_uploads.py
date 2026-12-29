@@ -16,8 +16,9 @@ from datetime import datetime, timedelta, timezone
 import cv2
 import numpy as np
 import pytest
-from sqlalchemy import update
+from sqlalchemy import BigInteger, update
 
+from app.core import config
 from app.core.config import Settings, settings
 from app.core.exceptions import AppError
 from app.database.models import StudyFile
@@ -141,14 +142,21 @@ async def _age_file(db, file_id: str, days: float) -> None:
 # --- MAX_UPLOAD_MB -----------------------------------------------------------------------
 
 
-def test_default_upload_limit_is_1gb():
-    assert Settings.model_fields["max_upload_mb"].default == 1024
+def test_upload_limit_is_2gb_and_not_configurable():
+    assert config.MAX_UPLOAD_MB == 2048
+    assert "max_upload_mb" not in Settings.model_fields
+
+
+def test_file_size_column_holds_a_2gb_file():
+    """2GB is one past int32, so an INTEGER column would fail the insert on Postgres (the
+    SQLite used by these tests wouldn't notice)."""
+    assert isinstance(StudyFile.__table__.c.size_bytes.type, BigInteger)
 
 
 async def test_upload_over_limit_is_rejected_and_never_stored(client, signup_and_login, storage, monkeypatch):
     await signup_and_login(email="vid-limit@example.com", organization_name="Vid Limit Clinic")
     study_id = await _create_study(client)
-    monkeypatch.setattr(settings, "max_upload_mb", 1)
+    monkeypatch.setattr(config, "MAX_UPLOAD_MB", 1)
 
     response = await client.post(
         f"/uploads/studies/{study_id}/files", files={"file": ("scan.mp4", b"\x00" * (1024 * 1024 + 1), "video/mp4")}
@@ -162,7 +170,7 @@ async def test_upload_over_limit_is_rejected_and_never_stored(client, signup_and
 async def test_upload_exactly_at_limit_is_accepted(client, signup_and_login, storage, monkeypatch):
     await signup_and_login(email="vid-edge@example.com", organization_name="Vid Edge Clinic")
     study_id = await _create_study(client)
-    monkeypatch.setattr(settings, "max_upload_mb", 1)
+    monkeypatch.setattr(config, "MAX_UPLOAD_MB", 1)
 
     record = await _upload(client, study_id, "scan.png", b"\x00" * (1024 * 1024), "image/png")
 

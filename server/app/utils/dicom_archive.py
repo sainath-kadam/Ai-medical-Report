@@ -36,7 +36,7 @@ from app.utils.media_conversion import dicom_to_png_bytes
 logger = get_logger(__name__)
 
 MAX_ARCHIVE_ENTRIES = 10_000
-MAX_ARCHIVE_UNCOMPRESSED_BYTES = 4 * 1024**3
+MAX_ARCHIVE_UNCOMPRESSED_BYTES = 8 * 1024**3
 # A real DICOM slice compresses maybe 2-10x; a zip bomb compresses thousands of times.
 # Only checked on large members, where an absurd ratio can't be a legitimately blank slice.
 _BOMB_CHECK_MIN_BYTES = 10 * 1024**2
@@ -100,7 +100,7 @@ def _validate(archive: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
     if len(infos) > MAX_ARCHIVE_ENTRIES:
         raise ArchiveError("ZIP_TOO_LARGE", f"This ZIP has {len(infos)} files; the limit is {MAX_ARCHIVE_ENTRIES}.")
     if sum(info.file_size for info in infos) > MAX_ARCHIVE_UNCOMPRESSED_BYTES:
-        raise ArchiveError("ZIP_TOO_LARGE", "This ZIP is larger than 4GB once unpacked.")
+        raise ArchiveError("ZIP_TOO_LARGE", "This ZIP is larger than 8GB once unpacked.")
     members = []
     for info in infos:
         if info.flag_bits & 0x1:

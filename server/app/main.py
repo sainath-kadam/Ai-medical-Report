@@ -12,7 +12,7 @@ from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.database.connection import close_db_connection, connect_to_db, get_engine, get_session_factory
 from app.database.models import Base
-from app.database.schema_sync import sync_missing_columns
+from app.database.schema_sync import sync_missing_columns, widen_integer_columns
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_context import RequestContextMiddleware
 from app.services.retention_service import run_retention_loop
@@ -35,6 +35,7 @@ async def lifespan(app: FastAPI):
     async with get_engine().begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         added_columns = await conn.run_sync(sync_missing_columns)
+        await conn.run_sync(widen_integer_columns)
     if added_columns:
         logger.warning("Schema sync added %d missing column(s): %s", len(added_columns), ", ".join(added_columns))
 

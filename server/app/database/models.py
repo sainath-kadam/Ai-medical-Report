@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.utils.ids import new_id
@@ -159,7 +159,8 @@ class StudyFile(Base):
     file_name: Mapped[str] = mapped_column(String(500))
     storage_key: Mapped[str] = mapped_column(String(300), unique=True, index=True)
     mime_type: Mapped[str] = mapped_column(String(100))
-    size_bytes: Mapped[int] = mapped_column(Integer)
+    # BigInteger: a 2GB upload (MAX_UPLOAD_MB) is one byte past a 32-bit INTEGER.
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
     uploaded_by: Mapped[str] = mapped_column(String(32))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Set when the stored bytes were deleted by the video-retention job

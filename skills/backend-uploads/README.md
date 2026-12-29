@@ -40,9 +40,10 @@ list.
   which study a file belongs to from its key alone. That's exactly why `study_files` has a
   unique index on `storageKey` and `find_file_by_storage_key` exists: the download route only
   has the key (from the signed URL), never the study id.
-- **Size/mime validation happens after reading the whole file into memory** (`data =
-  await file.read()`), not via a streaming check — fine at current expected upload sizes but
-  worth knowing if very large files ever become a use case.
+- **Single images/DICOM files are read into memory whole** (`data = await file.read()`) once
+  their size passes `MAX_UPLOAD_MB` (2048, a constant in `app/core/config.py`, not an env var), so a huge one needs that much RAM. Videos,
+  ZIPs and PDFs are streamed to disk instead (needs about 2x the file size in temp space: the
+  multipart spool plus our copy). `study_files.size_bytes` is BIGINT because 2GB overflows int32.
 - **Videos take a different path** (`app/services/video_service.py`, called from
   `UploadService.upload_file` for any `video/*`): rejected over `VIDEO_MAX_SECONDS` (default
   120; `VIDEO_TOO_LONG`, also checked in the browser), streamed to a temp file in chunks (never
@@ -58,7 +59,7 @@ list.
   (`fail_interrupted_compressions`).
 - **ZIPs (MRI/CT exports) take a third path** (`app/services/archive_service.py` +
   `app/utils/dicom_archive.py`), recognised by MIME or `.zip` name: streamed to disk,
-  validated (no encryption, <=10k entries, <=4GB unpacked, zip-bomb ratio check; members
+  validated (no encryption, <=10k entries, <=8GB unpacked, zip-bomb ratio check; members
   read via `ZipFile.open`, never extracted by name), DICOM grouped by SeriesInstanceUID and
   ordered by ImagePositionPatient, localizer/scout series dropped, and MAX_ANALYSIS_IMAGES
   slices spread across series (`_allocate`/`_spread`), converted to PNG and stored as

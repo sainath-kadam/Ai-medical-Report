@@ -32,10 +32,10 @@ export interface StudyIntakePayload {
   runAnalysis: boolean;
 }
 
-// Study files go up to 1GB (MAX_UPLOAD_MB server-side, e.g. an MRI video), and intake also
+// Study files go up to 2GB (MAX_UPLOAD_MB server-side, e.g. an MRI video), and intake also
 // runs AI analysis in the same request -- far past axiosInstance's 120s default -- so file
 // uploads get no client timeout and report upload progress instead.
-export const MAX_STUDY_FILE_BYTES = 1024 * 1024 * 1024;
+export const MAX_STUDY_FILE_BYTES = 2 * 1024 * 1024 * 1024;
 
 function fileUploadConfig(onUploadProgress?: (percent: number) => void) {
   return {
